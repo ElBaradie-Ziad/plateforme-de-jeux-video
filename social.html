@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusPlay — Social</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Social Layout ── */
+    .social-layout {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 20px;
+    }
+
+    /* ── Profile Banner ── */
+    .profile-banner {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      background: linear-gradient(135deg, #1a0545, #0d1a3a, #0a1628);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .profile-banner-bg {
+      height: 120px;
+      background: linear-gradient(135deg, #4c1d95, #1e3a5f, #0f2027);
+      position: relative;
+    }
+    .profile-banner-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .profile-banner-body {
+      padding: 0 24px 20px;
+      display: flex;
+      align-items: flex-end;
+      gap: 16px;
+      position: relative;
+    }
+    .profile-avatar-wrap {
+      margin-top: -30px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .profile-avatar-wrap .online-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 3px solid var(--green);
+    }
+    .profile-info { flex: 1; padding-bottom: 4px; }
+    .profile-username { font-family: 'Rajdhani',sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 4px; }
+    .profile-meta { display: flex; gap: 16px; font-size: 0.8rem; color: var(--text-muted); }
+    .profile-stats {
+      display: flex;
+      gap: 24px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .profile-stat { text-align: center; }
+    .profile-stat .val { font-family: 'Rajdhani',sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--text-primary); }
+    .profile-stat .lbl { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── Tabs ── */
+    .social-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 6px;
+      margin-bottom: 20px;
+    }
+    .social-tab {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .social-tab:hover  { background: var(--bg-hover); color: var(--text-primary); }
+    .social-tab.active { background: var(--accent); color: #fff; }
+
+    /* ── Friend Card ── */
+    .friend-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: border-color 0.2s;
+      cursor: pointer;
+    }
+    .friend-card:hover { border-color: var(--accent-light); }
+    .friend-status-info { flex: 1; min-width: 0; }
+    .friend-name { font-weight: 600; font-size: 0.92rem; margin-bottom: 3px; }
+    .friend-game { font-size: 0.75rem; color: var(--text-muted); }
+    .friend-level { font-family: 'Rajdhani',sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--gold); }
+    .friend-actions { display: flex; gap: 6px; }
+
+    /* ── Post / Feed ── */
+    .post {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .post-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .post-username { font-weight: 600; font-size: 0.9rem; }
+    .post-time { font-size: 0.72rem; color: var(--text-muted); }
+    .post-body { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 12px; }
+    .post-game-card {
+      display: flex;
+      gap: 10px;
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .post-reactions {
+      display: flex;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .reaction-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s;
+    }
+    .reaction-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .reaction-btn.liked { color: var(--pink); }
+
+    /* ── Chat Panel ── */
+    .chat-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      height: 500px;
+    }
+    .chat-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-msg { display: flex; gap: 8px; }
+    .chat-msg.own { flex-direction: row-reverse; }
+    .chat-bubble {
+      max-width: 70%;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .chat-bubble.them { background: var(--bg-hover); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .chat-bubble.me   { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+    .chat-time { font-size: 0.65rem; color: var(--text-muted); align-self: flex-end; }
+    .chat-input-row {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input-row input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .chat-input-row input:focus { border-color: var(--accent-light); }
+
+    /* ── Group Card ── */
+    .group-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .group-card:last-child { border-bottom: none; }
+    .group-icon {
+      width: 44px; height: 44px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    /* ── New post composer ── */
+    .post-composer {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      gap: 12px;
+    }
+    .composer-input {
+      flex: 1;
+    }
+    .composer-textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      resize: none;
+      outline: none;
+      height: 80px;
+      margin-bottom: 8px;
+    }
+    .composer-textarea:focus { border-color: var(--accent-light); }
+    .composer-actions { display: flex; align-items: center; gap: 8px; }
+    .composer-btn {
+      padding: 5px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .composer-btn:hover { color: var(--text-primary); }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar" id="sidebar"></nav>
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title">Social</span>
+      <div class="topbar-actions" style="margin-left:auto">
+        <button class="btn btn-primary btn-sm" onclick="showAddFriend()">+ Ajouter un ami</button>
+        <button class="topbar-btn" onclick="showToast('3 nouvelles notifications','default')">🔔<span class="notif-dot"></span></button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Profile Banner -->
+      <div class="profile-banner">
+        <div class="profile-banner-bg">
+          <div class="profile-banner-grid"></div>
+        </div>
+        <div class="profile-banner-body">
+          <div class="profile-avatar-wrap">
+            <div class="avatar avatar-xl" style="background:var(--accent)22;color:#a78bfa;border:3px solid var(--bg-card)">NP</div>
+            <div class="online-ring"></div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-username">NexusPlayer</div>
+            <div class="profile-meta">
+              <span>⭐ Silver III</span>
+              <span>🎮 Niveau 24</span>
+              <span>📅 Membre depuis Octobre 2024</span>
+              <span class="text-green">● En ligne</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;padding-bottom:4px">
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Paramètres du profil','default')">✏️ Modifier</button>
+            <button class="btn btn-ghost btn-sm" onclick="showToast('Lien de profil copié !','success')">🔗 Partager</button>
+          </div>
+        </div>
+        <div class="profile-stats">
+          <div class="profile-stat"><div class="val">4</div><div class="lbl">Jeux</div></div>
+          <div class="profile-stat"><div class="val">464h</div><div class="lbl">Joué</div></div>
+          <div class="profile-stat"><div class="val">6</div><div class="lbl">Amis</div></div>
+          <div class="profile-stat"><div class="val">6</div><div class="lbl">Succès</div></div>
+          <div class="profile-stat"><div class="val">3 450</div><div class="lbl">XP</div></div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="social-tabs">
+        <div class="social-tab active" onclick="switchSocialTab('feed',this)">📢 Fil d'actualité</div>
+        <div class="social-tab" onclick="switchSocialTab('friends',this)">👥 Amis (6)</div>
+        <div class="social-tab" onclick="switchSocialTab('groups',this)">🎯 Groupes</div>
+      </div>
+
+      <div class="social-layout">
+        <!-- Left: Main Content -->
+        <div id="social-main-content">
+          <!-- Feed Tab (shown by default) -->
+          <div id="tab-feed">
+            <!-- Post Composer -->
+            <div class="post-composer">
+              <div class="avatar avatar-sm" style="background:var(--accent)22;color:#a78bfa">NP</div>
+              <div class="composer-input">
+                <textarea class="composer-textarea" id="post-text" placeholder="Partagez votre expérience de jeu avec vos amis..."></textarea>
+                <div class="composer-actions">
+                  <button class="composer-btn" onclick="showToast('Ajout d\'image','default')">🖼️ Image</button>
+                  <button class="composer-btn" onclick="showToast('Partager un jeu','default')">🎮 Jeu</button>
+                  <button class="composer-btn" onclick="showToast('Gif ajouté','default')">GIF</button>
+                  <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="publishPost()">Publier</button>
+                </div>
+              </div>
+            </div>
+            <!-- Feed Posts -->
+            <div id="feed-posts"></div>
+          </div>
+
+          <!-- Friends Tab -->
+          <div id="tab-friends" class="hidden">
+            <div style="display:flex;gap:10px;margin-bottom:16px">
+              <div style="flex:1;display:flex;align-items:center;gap:8px;background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 14px">
+                <span style="color:var(--text-muted)">🔍</span>
+                <input type="text" placeholder="Rechercher un ami..." style="background:none;border:none;outline:none;color:var(--text-primary);font-size:0.85rem;width:100%" id="friend-search" oninput="searchFriends()">
+              </div>
+              <select style="background:var(--bg-input);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;color:var(--text-primary);font-size:0.82rem;outline:none" onchange="filterFriends(this.value)">
+                <option value="all">Tous</option>
+                <option value="online">En ligne</option>
+                <option value="offline">Hors ligne</option>
+              </select>
+            </div>
+            <div id="friends-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"></div>
+          </div>
+
+          <!-- Groups Tab -->
+          <div id="tab-groups" class="hidden">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px">
+              <div class="card">
+                <div class="card-title" style="margin-bottom:16px">🎯 Mes groupes</div>
+                <div id="my-groups"></div>
+                <button class="btn btn-ghost btn-sm btn-full" style="margin-top:12px" onclick="showToast('Créer un groupe','default')">+ Créer un groupe</button>
+              </div>
+              <div class="card">
+                <div class="card-title" style="margin-bottom:16px">🌍 Groupes populaires</div>
+                <div id="popular-groups"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Chat + Online Friends -->
+        <div>
+          <!-- Online Friends Quick View -->
+          <div class="card mb-16">
+            <div class="card-title">
+              🟢 Amis en ligne
+              <span style="margin-left:auto;font-size:0.75rem;font-weight:400;color:var(--green)">${3} connectés</span>
+            </div>
+            <div id="online-friends-list"></div>
+          </div>
+
+          <!-- Mini Chat -->
+          <div class="card-title mb-8" style="padding:0 0 8px">💬 Chat rapide</div>
+          <div class="chat-panel">
+            <div class="chat-header">
+              <div class="avatar avatar-sm" style="background:#7c3aed22;color:#a78bfa">SF</div>
+              <div>
+                <div style="font-size:0.88rem;font-weight:600">ShadowFox_99</div>
+                <div style="font-size:0.7rem;color:var(--green)">● joue à Stellar Abyss</div>
+              </div>
+              <div style="margin-left:auto;display:flex;gap:6px">
+                <button class="topbar-btn" style="width:28px;height:28px" onclick="showToast('Appel vocal lancé','default')">📞</button>
+                <button class="topbar-btn" style="width:28px;height:28px" onclick="showToast('Appel vidéo lancé','default')">📹</button>
+              </div>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-input-row">
+              <input type="text" id="chat-input" placeholder="Écrire un message..." onkeydown="if(event.key==='Enter') sendMessage()">
+              <button class="btn btn-primary btn-sm" onclick="sendMessage()">↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+// ── Tab switching ──
+function switchSocialTab(tab, el) {
+  document.querySelectorAll('.social-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-feed').classList.add('hidden');
+  document.getElementById('tab-friends').classList.add('hidden');
+  document.getElementById('tab-groups').classList.add('hidden');
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+}
+
+// ── Feed Posts ──
+const posts = [
+  { user: FRIENDS[0], text: 'Je viens de finir la quête principale de Stellar Abyss... 😭 Quelle fin incroyable ! Je suis encore sous le choc. +10h de plus pour le 100%.', game: GAMES[0], time: '5 min', likes: 12, comments: 4, liked: false },
+  { user: FRIENDS[1], text: 'Tournoi Neon Rush ce weekend ! Qui est partant ? On cherche encore 2 joueurs pour compléter notre équipe 🏎️⚡', game: GAMES[2], time: '1h', likes: 28, comments: 9, liked: false },
+  { user: FRIENDS[4], text: 'Kingdoms Reborn vient d\'arriver dans ma bibliothèque, première impression : le système de crafting est vraiment poussé, j\'adore.', game: GAMES[4], time: '3h', likes: 7, comments: 2, liked: false },
+];
+
+function renderFeed() {
+  const gameIcons = {'Action':'⚔️','RPG':'🧙','Racing':'🏎️','Strategy':'🏰','Survival':'🔦','Horror':'👻'};
+  document.getElementById('feed-posts').innerHTML = posts.map((p, idx) => `
+    <div class="post" id="post-${idx}">
+      <div class="post-header">
+        <div class="avatar avatar-sm" style="background:${p.user.avatar}22;color:${p.user.avatar}">${p.user.username.slice(0,2).toUpperCase()}</div>
+        <div>
+          <div class="post-username">${p.user.username}</div>
+          <div class="post-time">il y a ${p.time} • Niveau ${p.user.level}</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" style="margin-left:auto;font-size:0.75rem" onclick="showToast('Signalé','warning')">⋯</button>
+      </div>
+      <p class="post-body">${p.text}</p>
+      <div class="post-game-card" onclick="openGameDetail(${p.game.id})">
+        <div style="width:40px;height:52px;border-radius:5px;background:${p.game.cover};display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0">${gameIcons[p.game.genre[0]]||'🎮'}</div>
+        <div>
+          <div class="text-sm font-600">${p.game.title}</div>
+          <div class="text-xs text-muted">${p.game.genre.join(' · ')} • ${p.game.rating}★</div>
+        </div>
+      </div>
+      <div class="post-reactions">
+        <span class="reaction-btn ${p.liked?'liked':''}" id="like-${idx}" onclick="toggleLike(${idx})">
+          ${p.liked?'♥':'♡'} <span id="like-count-${idx}">${p.likes}</span>
+        </span>
+        <span class="reaction-btn" onclick="showToast('Commentaires','default')">💬 ${p.comments}</span>
+        <span class="reaction-btn" onclick="showToast('Partagé !','success')">↗ Partager</span>
+      </div>
+    </div>`).join('');
+}
+
+function toggleLike(idx) {
+  posts[idx].liked = !posts[idx].liked;
+  posts[idx].likes += posts[idx].liked ? 1 : -1;
+  const btn   = document.getElementById(`like-${idx}`);
+  const count = document.getElementById(`like-count-${idx}`);
+  btn.classList.toggle('liked', posts[idx].liked);
+  btn.querySelector(':first-child') ? null : null;
+  count.textContent = posts[idx].likes;
+  btn.innerHTML = `${posts[idx].liked?'♥':'♡'} <span id="like-count-${idx}">${posts[idx].likes}</span>`;
+}
+
+function publishPost() {
+  const text = document.getElementById('post-text').value.trim();
+  if (!text) { showToast('Écrivez quelque chose d\'abord !', 'warning'); return; }
+  posts.unshift({ user: { username: 'NexusPlayer', avatar: '#6d28d9', level: USER.level }, text, game: GAMES[0], time: 'maintenant', likes: 0, comments: 0, liked: false });
+  document.getElementById('post-text').value = '';
+  renderFeed();
+  showToast('Publication partagée ! 🎉', 'success');
+}
+
+// ── Friends ──
+function renderFriends(filter = 'all', query = '') {
+  const list = FRIENDS.filter(f =>
+    (filter === 'all' || f.status === filter) &&
+    (!query || f.username.toLowerCase().includes(query.toLowerCase()))
+  );
+  document.getElementById('friends-grid').innerHTML = list.map(f => `
+    <div class="friend-card" onclick="openFriendProfile('${f.username}')">
+      <div style="position:relative">
+        <div class="avatar avatar-md" style="background:${f.avatar}22;color:${f.avatar}">${f.username.slice(0,2).toUpperCase()}</div>
+        <span class="status-dot ${f.status}" style="position:absolute;bottom:1px;right:1px;border:2px solid var(--bg-card)"></span>
+      </div>
+      <div class="friend-status-info">
+        <div class="friend-name">${f.username}</div>
+        <div class="friend-game">${f.currentGame ? `🎮 ${f.currentGame}` : f.status === 'away' ? '💤 Absent' : '⭕ Hors ligne'}</div>
+        <div class="friend-level">Niv. ${f.level}</div>
+      </div>
+      <div class="friend-actions">
+        <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showToast('Message envoyé à ${f.username}','success')" title="Message">💬</button>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showToast('Invitation envoyée à ${f.username}','success')" title="Inviter">+👾</button>
+      </div>
+    </div>`).join('') || '<p class="text-muted text-sm">Aucun ami trouvé.</p>';
+}
+
+function filterFriends(val) { renderFriends(val); }
+function searchFriends()    { renderFriends('all', document.getElementById('friend-search').value); }
+
+function openFriendProfile(username) {
+  const f = FRIENDS.find(fr => fr.username === username);
+  if (!f) return;
+  const html = `
+    <div class="modal-header">
+      <div class="avatar avatar-lg" style="background:${f.avatar}22;color:${f.avatar};border:2px solid ${f.avatar}">${f.username.slice(0,2).toUpperCase()}</div>
+      <div>
+        <h3>${f.username}</h3>
+        <div class="flex gap-8 items-center" style="margin-top:4px">
+          <span class="status-dot ${f.status}"></span>
+          <span class="text-sm ${f.status==='online'?'text-green':f.status==='away'?'text-gold':'text-muted'}">${f.status==='online'?'En ligne':f.status==='away'?'Absent':'Hors ligne'}</span>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px;text-align:center">
+      <div style="background:var(--bg-input);border-radius:var(--radius-sm);padding:10px"><div style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:700">${f.level}</div><div class="text-xs text-muted">Niveau</div></div>
+      <div style="background:var(--bg-input);border-radius:var(--radius-sm);padding:10px"><div style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:700">${f.mutualGames}</div><div class="text-xs text-muted">Jeux en commun</div></div>
+      <div style="background:var(--bg-input);border-radius:var(--radius-sm);padding:10px"><div style="font-family:'Rajdhani',sans-serif;font-size:1.3rem;font-weight:700">${f.currentGame?'▶':'—'}</div><div class="text-xs text-muted">${f.currentGame||'Inactif'}</div></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-primary" onclick="showToast('Message à ${f.username}...','success');closeModal()">💬 Envoyer un message</button>
+      <button class="btn btn-ghost" onclick="showToast('Invitation envoyée !','success');closeModal()">+👾 Inviter en jeu</button>
+      <button class="btn btn-ghost" onclick="showToast('Profil signalé','warning');closeModal()" style="margin-left:auto">⚑</button>
+    </div>`;
+  openModal(html);
+}
+
+// ── Online Friends Quick List ──
+document.getElementById('online-friends-list').innerHTML = FRIENDS.filter(f=>f.status!=='offline').map(f=>`
+  <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="openFriendProfile('${f.username}')">
+    <div style="position:relative">
+      <div class="avatar avatar-sm" style="background:${f.avatar}22;color:${f.avatar}">${f.username.slice(0,2).toUpperCase()}</div>
+      <span class="status-dot ${f.status}" style="position:absolute;bottom:0;right:0;border:2px solid var(--bg-card)"></span>
+    </div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:0.82rem;font-weight:600">${f.username}</div>
+      <div style="font-size:0.7rem;color:var(--text-muted)">${f.currentGame||'En ligne'}</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" style="padding:4px 8px;font-size:0.72rem" onclick="event.stopPropagation();showToast('Message...','success')">💬</button>
+  </div>`).join('');
+
+// ── Groups ──
+document.getElementById('my-groups').innerHTML = GROUPS.map(g=>`
+  <div class="group-card" onclick="showToast('Groupe ${g.name} ouvert','default')">
+    <div class="group-icon" style="background:${g.color}22;color:${g.color}">${g.icon}</div>
+    <div style="flex:1">
+      <div class="text-sm font-600">${g.name}</div>
+      <div class="text-xs text-muted">${g.members.toLocaleString()} membres • <span class="text-green">${g.online} en ligne</span></div>
+    </div>
+  </div>`).join('');
+document.getElementById('popular-groups').innerHTML = [
+  { name:'Pro Gamers FR',members:8400,online:320,icon:'🏆',color:'#f59e0b' },
+  { name:'Indie Lovers',members:3200,online:89,icon:'🎨',color:'#ec4899' },
+  { name:'FPS Masters',members:15000,online:850,icon:'🎯',color:'#ef4444' },
+].map(g=>`
+  <div class="group-card" onclick="showToast('Rejoindre ${g.name}','default')">
+    <div class="group-icon" style="background:${g.color}22;color:${g.color}">${g.icon}</div>
+    <div style="flex:1">
+      <div class="text-sm font-600">${g.name}</div>
+      <div class="text-xs text-muted">${g.members.toLocaleString()} membres</div>
+    </div>
+    <button class="btn btn-primary btn-sm" style="font-size:0.72rem;padding:4px 8px">Rejoindre</button>
+  </div>`).join('');
+
+// ── Chat ──
+const chatHistory = [
+  { me: false, text: 'Salut ! Tu veux qu\'on joue à Stellar Abyss ce soir ?', time: '18:32' },
+  { me: true, text: 'Oui bien sûr ! À partir de 21h ça te va ?', time: '18:35' },
+  { me: false, text: 'Parfait 👍 Je finis la mission secondaire d\'abord', time: '18:36' },
+  { me: true, text: 'OK top, j\'invite PixelKnight aussi ?', time: '18:37' },
+  { me: false, text: 'Bonne idée ! Plus on est, mieux c\'est 😄', time: '18:38' },
+];
+
+function renderChat() {
+  document.getElementById('chat-messages').innerHTML = chatHistory.map(m=>`
+    <div class="chat-msg ${m.me?'own':''}">
+      ${!m.me ? `<div class="avatar avatar-sm" style="background:#7c3aed22;color:#a78bfa;align-self:flex-end">SF</div>` : ''}
+      <div>
+        <div class="chat-bubble ${m.me?'me':'them'}">${m.text}</div>
+        <div class="chat-time" style="${m.me?'text-align:right':''}">${m.time}</div>
+      </div>
+    </div>`).join('');
+  const msgs = document.getElementById('chat-messages');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const now = new Date();
+  chatHistory.push({ me: true, text, time: `${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}` });
+  input.value = '';
+  renderChat();
+  // Simulate reply
+  setTimeout(() => {
+    const replies = ['Cool ! 👍', 'Haha oui c\'est vrai !', 'On se retrouve ce soir alors 🎮', 'Top ! À tout à l\'heure !'];
+    chatHistory.push({ me: false, text: replies[Math.floor(Math.random()*replies.length)], time: `${now.getHours()}:${String(now.getMinutes()+1).padStart(2,'0')}` });
+    renderChat();
+  }, 1500);
+}
+
+function showAddFriend() {
+  const html = `
+    <div class="modal-header">
+      <h3>👥 Ajouter un ami</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p class="text-secondary mb-16">Entrez le nom d'utilisateur ou l'email de votre ami.</p>
+    <div class="form-group">
+      <label class="form-label">Nom d'utilisateur ou email</label>
+      <input class="form-input" id="friend-add-input" placeholder="ex: DragonSlayer42">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="sendFriendRequest()">Envoyer une demande d'ami</button>`;
+  openModal(html);
+}
+
+function sendFriendRequest() {
+  const val = document.getElementById('friend-add-input').value.trim();
+  if (!val) { showToast('Entrez un nom d\'utilisateur', 'error'); return; }
+  closeModal();
+  showToast(`Demande d'ami envoyée à "${val}" ! 🎉`, 'success');
+}
+
+// Init
+renderFeed();
+renderFriends();
+renderChat();
+</script>
+</body>
+</html>

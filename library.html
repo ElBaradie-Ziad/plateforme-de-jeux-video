@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusPlay — Bibliothèque</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Library Toolbar ── */
+    .lib-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding: 16px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+    }
+    .lib-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 14px;
+      flex: 1;
+      max-width: 300px;
+    }
+    .lib-search:focus-within { border-color: var(--accent-light); }
+    .lib-search input { background:none;border:none;outline:none;color:var(--text-primary);font-size:0.85rem;width:100%; }
+    .lib-search input::placeholder { color:var(--text-muted); }
+    .view-toggle { display: flex; gap: 4px; }
+    .view-btn {
+      width: 32px; height: 32px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .view-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .sort-select {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      color: var(--text-primary);
+      font-size: 0.83rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ── Library Layout ── */
+    .library-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 20px;
+    }
+
+    /* ── Left Filters ── */
+    .filter-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      height: fit-content;
+    }
+    .filter-panel-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .filter-section { margin-bottom: 20px; }
+    .filter-section-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    .filter-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .filter-check input { accent-color: var(--accent); }
+    .filter-check:hover { color: var(--text-primary); }
+    .filter-check .count {
+      margin-left: auto;
+      font-size: 0.7rem;
+      background: var(--bg-input);
+      padding: 1px 6px;
+      border-radius: 10px;
+      color: var(--text-muted);
+    }
+    .rating-filter { display: flex; gap: 4px; }
+    .rating-star-btn {
+      flex: 1;
+      padding: 5px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--gold);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .rating-star-btn.active { background: rgba(245,158,11,0.2); border-color: var(--gold); }
+
+    /* ── Games Grid / List ── */
+    #games-container.grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+    #games-container.list-view { display: flex; flex-direction: column; gap: 8px; }
+
+    /* List Item */
+    .game-list-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .game-list-item:hover { border-color: var(--accent-light); background: var(--bg-hover); }
+    .game-list-thumb {
+      width: 52px; height: 68px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+    }
+    .game-list-info { flex: 1; min-width: 0; }
+    .game-list-title { font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; }
+    .game-list-meta { font-size: 0.75rem; color: var(--text-muted); display: flex; gap: 12px; }
+    .game-list-actions { display: flex; gap: 8px; }
+
+    /* Progress Bar in list */
+    .game-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .game-progress .progress-bar { flex: 1; max-width: 120px; }
+    .game-progress span { font-size: 0.7rem; color: var(--text-muted); }
+
+    /* Stats banner */
+    .lib-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .lib-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      text-align: center;
+    }
+    .lib-stat .val { font-family: 'Rajdhani',sans-serif; font-size: 1.6rem; font-weight: 700; }
+    .lib-stat .lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar" id="sidebar"></nav>
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title">Bibliothèque</span>
+      <div class="topbar-actions" style="margin-left:auto">
+        <button class="topbar-btn" onclick="showToast('3 nouvelles notifications','default')">🔔<span class="notif-dot"></span></button>
+        <button class="topbar-btn" onclick="showToast('2 nouveaux messages','default')">💬</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Toolbar -->
+      <div class="lib-toolbar">
+        <div class="lib-search">
+          <span style="color:var(--text-muted)">🔍</span>
+          <input type="text" placeholder="Rechercher dans ma bibliothèque..." id="lib-search-input" oninput="filterLibrary()">
+        </div>
+        <div class="view-toggle">
+          <div class="view-btn active" id="view-grid" data-tooltip="Vue grille" onclick="setView('grid')">⊞</div>
+          <div class="view-btn" id="view-list" data-tooltip="Vue liste" onclick="setView('list')">☰</div>
+        </div>
+        <select class="sort-select" id="sort-select" onchange="filterLibrary()">
+          <option value="recent">Récemment joué</option>
+          <option value="alpha">Alphabétique</option>
+          <option value="playtime">Temps de jeu</option>
+          <option value="rating">Note</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="showToast('Mise à jour de tous les jeux...','default')">↻ Tout mettre à jour</button>
+      </div>
+
+      <div class="library-layout">
+        <!-- Filter Sidebar -->
+        <div class="filter-panel">
+          <div class="filter-panel-title">🎚 Filtres</div>
+
+          <div class="filter-section">
+            <div class="filter-section-title">Genre</div>
+            <label class="filter-check"><input type="checkbox" value="Action" onchange="filterLibrary()" checked> Action <span class="count">1</span></label>
+            <label class="filter-check"><input type="checkbox" value="RPG" onchange="filterLibrary()" checked> RPG <span class="count">1</span></label>
+            <label class="filter-check"><input type="checkbox" value="Strategy" onchange="filterLibrary()" checked> Stratégie <span class="count">1</span></label>
+            <label class="filter-check"><input type="checkbox" value="Racing" onchange="filterLibrary()" checked> Course <span class="count">1</span></label>
+            <label class="filter-check"><input type="checkbox" value="Horror" onchange="filterLibrary()" checked> Horreur <span class="count">1</span></label>
+            <label class="filter-check"><input type="checkbox" value="Survival" onchange="filterLibrary()" checked> Survie <span class="count">1</span></label>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-section-title">Note minimale</div>
+            <div class="rating-filter">
+              <div class="rating-star-btn" onclick="setRatingFilter(0,this)">Tous</div>
+              <div class="rating-star-btn" onclick="setRatingFilter(4,this)">4★+</div>
+              <div class="rating-star-btn" onclick="setRatingFilter(4.5,this)">4.5★</div>
+            </div>
+          </div>
+
+          <div class="filter-section">
+            <div class="filter-section-title">Statut</div>
+            <label class="filter-check"><input type="checkbox" onchange="filterLibrary()" checked> Tous les jeux</label>
+            <label class="filter-check"><input type="checkbox" onchange="showToast('Filtre appliqué','default')"> Favoris ♥</label>
+            <label class="filter-check"><input type="checkbox" onchange="showToast('Filtre appliqué','default')"> Récemment joué</label>
+          </div>
+
+          <button class="btn btn-ghost btn-sm btn-full" onclick="resetFilters()">↺ Réinitialiser</button>
+        </div>
+
+        <!-- Games Content -->
+        <div>
+          <!-- Mini stats -->
+          <div class="lib-stats">
+            <div class="lib-stat">
+              <div class="val" id="stat-games">4</div>
+              <div class="lbl">Jeux possédés</div>
+            </div>
+            <div class="lib-stat">
+              <div class="val" id="stat-hours">464h</div>
+              <div class="lbl">Temps de jeu total</div>
+            </div>
+            <div class="lib-stat">
+              <div class="val" id="stat-avg">4.6</div>
+              <div class="lbl">Note moyenne</div>
+            </div>
+          </div>
+
+          <div id="games-container" class="grid-view"></div>
+          <div id="lib-empty" class="empty-state hidden">
+            <div class="empty-icon">🎮</div>
+            <p>Aucun jeu ne correspond à votre recherche.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+let currentView = 'grid';
+let minRating = 0;
+
+function setView(view) {
+  currentView = view;
+  document.getElementById('games-container').className = view + '-view';
+  document.getElementById('view-grid').classList.toggle('active', view === 'grid');
+  document.getElementById('view-list').classList.toggle('active', view === 'list');
+  filterLibrary();
+}
+
+function setRatingFilter(rating, btn) {
+  minRating = rating;
+  document.querySelectorAll('.rating-star-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  filterLibrary();
+}
+
+function filterLibrary() {
+  const q       = document.getElementById('lib-search-input').value.toLowerCase();
+  const sort    = document.getElementById('sort-select').value;
+  const genres  = [...document.querySelectorAll('.filter-check input[value]')].filter(i=>i.checked).map(i=>i.value);
+
+  let games = GAMES.filter(g => g.owned)
+    .filter(g => !q || g.title.toLowerCase().includes(q))
+    .filter(g => genres.length === 0 || g.genre.some(gn => genres.includes(gn)))
+    .filter(g => g.rating >= minRating);
+
+  if (sort === 'recent')   games.sort((a,b) => new Date(b.lastPlayed) - new Date(a.lastPlayed));
+  if (sort === 'alpha')    games.sort((a,b) => a.title.localeCompare(b.title));
+  if (sort === 'playtime') games.sort((a,b) => b.playtime - a.playtime);
+  if (sort === 'rating')   games.sort((a,b) => b.rating - a.rating);
+
+  const container = document.getElementById('games-container');
+  const empty     = document.getElementById('lib-empty');
+
+  if (!games.length) {
+    container.innerHTML = '';
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  const gameIcons = {'Action':'⚔️','RPG':'🧙','Racing':'🏎️','Strategy':'🏰','Survival':'🔦','Horror':'👻'};
+
+  if (currentView === 'grid') {
+    container.innerHTML = games.map(g => gameCardHTML(g, 'library')).join('');
+  } else {
+    container.innerHTML = games.map(g => {
+      const icon = gameIcons[g.genre[0]] || '🎮';
+      const pct  = Math.min(100, Math.round((g.playtime / 200) * 100));
+      return `
+        <div class="game-list-item" onclick="openGameDetail(${g.id})">
+          <div class="game-list-thumb" style="background:${g.cover}">${icon}</div>
+          <div class="game-list-info">
+            <div class="game-list-title">${g.title}</div>
+            <div class="game-list-meta">
+              <span>${g.genre.join(' · ')}</span>
+              <span>${g.playtime}h de jeu</span>
+              <span class="stars">${renderStars(g.rating)}</span>
+              <span class="text-muted">${g.rating}</span>
+            </div>
+            <div class="game-progress">
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:var(--accent)"></div></div>
+              <span>${pct}% complété</span>
+            </div>
+          </div>
+          <div class="game-list-actions">
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showToast('Lancement de ${g.title}...','default')">▶ Jouer</button>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showToast('${g.title} ajouté aux favoris ♥','success')">♥</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+}
+
+function resetFilters() {
+  document.querySelectorAll('.filter-check input').forEach(i => i.checked = true);
+  document.getElementById('lib-search-input').value = '';
+  minRating = 0;
+  document.querySelectorAll('.rating-star-btn').forEach(b => b.classList.remove('active'));
+  filterLibrary();
+  showToast('Filtres réinitialisés', 'default');
+}
+
+// Init
+filterLibrary();
+</script>
+</body>
+</html>

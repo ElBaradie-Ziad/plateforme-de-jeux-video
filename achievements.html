@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusPlay — Succès</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Achievement Header ── */
+    .ach-header {
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      border: 1px solid var(--border);
+      padding: 28px 32px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ach-header::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(245,158,11,0.15), transparent 70%);
+    }
+    .ach-trophy { font-size: 4rem; filter: drop-shadow(0 0 20px rgba(245,158,11,0.5)); }
+    .ach-header-info { flex: 1; }
+    .ach-header-info h2 { font-size: 1.6rem; margin-bottom: 6px; }
+    .ach-header-info p  { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 16px; }
+    .ach-global-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .ach-global-progress .progress-bar { flex: 1; height: 8px; }
+    .ach-global-progress span { font-family: 'Rajdhani',sans-serif; font-size: 1rem; font-weight: 700; color: var(--gold); white-space: nowrap; }
+    .ach-score-badge {
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.3);
+      border-radius: var(--radius-lg);
+      padding: 16px 24px;
+      text-align: center;
+      flex-shrink: 0;
+      min-width: 130px;
+    }
+    .ach-score-badge .score { font-family: 'Rajdhani',sans-serif; font-size: 2.2rem; font-weight: 700; color: var(--gold); }
+    .ach-score-badge .label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── Stats Row ── */
+    .ach-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .ach-stat {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      text-align: center;
+    }
+    .ach-stat .val { font-family: 'Rajdhani',sans-serif; font-size: 1.6rem; font-weight: 700; }
+    .ach-stat .lbl { font-size: 0.72rem; color: var(--text-muted); margin-top: 3px; }
+
+    /* ── Main Layout ── */
+    .ach-layout {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+    }
+
+    /* ── Achievement Card ── */
+    .ach-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+    .ach-card:hover { border-color: var(--accent-light); transform: translateY(-2px); }
+    .ach-card.locked { opacity: 0.6; }
+    .ach-card.locked .ach-icon-wrap { filter: grayscale(100%); }
+    .ach-icon-wrap {
+      width: 56px; height: 56px;
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .ach-icon-wrap .lock-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.5);
+      border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+    }
+    .ach-card-info { flex: 1; min-width: 0; }
+    .ach-card-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .ach-card-desc  { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4; }
+    .ach-card-footer { display: flex; align-items: center; gap: 10px; }
+    .ach-rarity-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 100px;
+      letter-spacing: 0.5px;
+    }
+    .ach-xp { font-size: 0.72rem; color: var(--gold); font-weight: 600; }
+    .ach-date { font-size: 0.7rem; color: var(--text-muted); }
+    .ach-game { font-size: 0.7rem; color: var(--text-muted); margin-left: auto; }
+    .ach-check {
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: var(--green);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .new-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── Leaderboard ── */
+    .leaderboard-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .leaderboard-item:last-child { border-bottom: none; }
+    .leaderboard-rank {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .rank-1 { background: rgba(245,158,11,0.2); color: var(--gold); border: 1.5px solid var(--gold); }
+    .rank-2 { background: rgba(148,163,184,0.2); color: #94a3b8; border: 1.5px solid #94a3b8; }
+    .rank-3 { background: rgba(180,100,60,0.2); color: #cd7f32; border: 1.5px solid #cd7f32; }
+    .rank-other { background: var(--bg-input); color: var(--text-muted); }
+
+    /* ── Categories ── */
+    .ach-categories {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .ach-cat-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .ach-cat-btn:hover { border-color: var(--accent-light); color: var(--text-primary); }
+    .ach-cat-btn.active { background: rgba(109,40,217,0.15); border-color: rgba(109,40,217,0.4); color: #a78bfa; }
+
+    /* ── Weekly Challenge ── */
+    .weekly-challenge {
+      background: linear-gradient(135deg, rgba(109,40,217,0.15), rgba(8,145,178,0.1));
+      border: 1px solid rgba(109,40,217,0.25);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    .weekly-challenge::before {
+      content: '🔥';
+      position: absolute;
+      right: 16px; top: 14px;
+      font-size: 2.5rem;
+      opacity: 0.3;
+    }
+    .weekly-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent-light);
+      margin-bottom: 6px;
+    }
+    .weekly-title { font-family: 'Rajdhani',sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+    .weekly-desc  { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 12px; }
+    .weekly-progress-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .weekly-progress-row .progress-bar { flex: 1; }
+    .weekly-reward {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar" id="sidebar"></nav>
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title">Succès & Récompenses</span>
+      <div class="topbar-actions" style="margin-left:auto">
+        <button class="topbar-btn" onclick="showToast('3 nouvelles notifications','default')">🔔<span class="notif-dot"></span></button>
+        <button class="topbar-btn" onclick="showToast('2 nouveaux messages','default')">💬</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Header Banner -->
+      <div class="ach-header">
+        <div class="ach-trophy">🏆</div>
+        <div class="ach-header-info">
+          <h2>Vos Succès</h2>
+          <p>Débloquez des succès en jouant et en progressant sur NexusPlay.</p>
+          <div class="ach-global-progress">
+            <div class="progress-bar" style="height:8px">
+              <div class="progress-fill" style="width:75%;background:linear-gradient(90deg,var(--gold),#f97316)"></div>
+            </div>
+            <span>6 / 8 succès débloqués</span>
+          </div>
+        </div>
+        <div class="ach-score-badge">
+          <div class="score">1 550</div>
+          <div class="label">Points XP</div>
+          <div style="margin-top:8px;font-size:0.75rem;color:var(--text-muted)">Top 15% des joueurs</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="ach-stats">
+        <div class="ach-stat">
+          <div class="val" style="color:var(--gold)">6</div>
+          <div class="lbl">Débloqués</div>
+        </div>
+        <div class="ach-stat">
+          <div class="val" style="color:var(--text-muted)">2</div>
+          <div class="lbl">En cours</div>
+        </div>
+        <div class="ach-stat">
+          <div class="val" style="color:#8b5cf6">1</div>
+          <div class="lbl">Légendaires</div>
+        </div>
+        <div class="ach-stat">
+          <div class="val" style="color:var(--green)">75%</div>
+          <div class="lbl">Complétion</div>
+        </div>
+      </div>
+
+      <div class="ach-layout">
+        <!-- Left: Achievements List -->
+        <div>
+          <!-- Category Filter -->
+          <div class="ach-categories" id="ach-categories">
+            <div class="ach-cat-btn active" onclick="filterAch('all',this)">🏅 Tous</div>
+            <div class="ach-cat-btn" onclick="filterAch('unlocked',this)">✅ Débloqués</div>
+            <div class="ach-cat-btn" onclick="filterAch('locked',this)">🔒 Verrouillés</div>
+            <div class="ach-cat-btn" onclick="filterAch('Legendary',this)">⚡ Légendaires</div>
+            <div class="ach-cat-btn" onclick="filterAch('Epic',this)">💜 Épiques</div>
+            <div class="ach-cat-btn" onclick="filterAch('Rare',this)">💙 Rares</div>
+          </div>
+
+          <!-- Achievements Grid -->
+          <div id="ach-list" style="display:grid;grid-template-columns:1fr 1fr;gap:14px"></div>
+        </div>
+
+        <!-- Right: Sidebar -->
+        <div>
+          <!-- Weekly Challenge -->
+          <div class="weekly-challenge">
+            <div class="weekly-label">⚡ Défi de la semaine</div>
+            <div class="weekly-title">Maître de la Survie</div>
+            <div class="weekly-desc">Survivez pendant 60 minutes consécutives dans Phantom Realm sans mourir.</div>
+            <div class="weekly-progress-row">
+              <div class="progress-bar">
+                <div class="progress-fill" style="width:38%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div>
+              </div>
+              <span style="font-size:0.75rem;color:var(--text-muted)">23 / 60 min</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div class="weekly-reward">🏅 Récompense : +500 XP + Skin exclusif</div>
+            </div>
+          </div>
+
+          <!-- Leaderboard -->
+          <div class="card mb-16">
+            <div class="card-title">🥇 Classement succès</div>
+            <div id="leaderboard"></div>
+            <button class="btn btn-ghost btn-sm btn-full" style="margin-top:12px" onclick="showToast('Classement complet ouvert','default')">Voir tout le classement →</button>
+          </div>
+
+          <!-- Rarity Breakdown -->
+          <div class="card">
+            <div class="card-title">📊 Répartition par rareté</div>
+            <div id="rarity-chart"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+// ── Render Achievements ──
+function filterAch(filter, el) {
+  document.querySelectorAll('.ach-cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+
+  let list = ACHIEVEMENTS;
+  if (filter === 'unlocked') list = ACHIEVEMENTS.filter(a => a.unlockedAt);
+  else if (filter === 'locked') list = ACHIEVEMENTS.filter(a => !a.unlockedAt);
+  else if (['Legendary','Epic','Rare','Common','Uncommon'].includes(filter)) list = ACHIEVEMENTS.filter(a => a.rarity === filter);
+
+  renderAchievements(list);
+}
+
+function renderAchievements(list) {
+  document.getElementById('ach-list').innerHTML = list.map(a => {
+    const locked = !a.unlockedAt;
+    const isNew  = a.unlockedAt && new Date(a.unlockedAt) > new Date('2026-02-01');
+    return `
+      <div class="ach-card ${locked?'locked':''}" onclick="openAchDetail(${a.id})">
+        <div class="ach-icon-wrap" style="background:${a.rarityColor}22">
+          <span>${a.icon}</span>
+          ${locked ? '<div class="lock-overlay">🔒</div>' : ''}
+        </div>
+        <div class="ach-card-info">
+          <div class="ach-card-title">
+            ${a.title}
+            ${isNew ? '<span class="new-badge">Nouveau</span>' : ''}
+            ${!locked ? '<span class="ach-check">✓</span>' : ''}
+          </div>
+          <div class="ach-card-desc">${a.description}</div>
+          ${locked && a.progress !== undefined
+            ? `<div style="margin-bottom:8px">
+                 <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);margin-bottom:4px">
+                   <span>Progression</span><span>${a.progress}/${a.total}</span>
+                 </div>
+                 <div class="progress-bar"><div class="progress-fill" style="width:${Math.round((a.progress/a.total)*100)}%;background:${a.rarityColor}"></div></div>
+               </div>`
+            : ''}
+          <div class="ach-card-footer">
+            <span class="ach-rarity-badge" style="background:${a.rarityColor}22;border:1px solid ${a.rarityColor}44;color:${a.rarityColor}">${a.rarity}</span>
+            <span class="ach-xp">+${a.xp} XP</span>
+            <span class="ach-date">${locked ? '—' : new Date(a.unlockedAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'})}</span>
+            <span class="ach-game">${a.game}</span>
+          </div>
+        </div>
+      </div>`;
+  }).join('') || '<p class="text-muted text-sm" style="grid-column:1/-1;padding:20px;text-align:center">Aucun succès dans cette catégorie.</p>';
+}
+
+function openAchDetail(id) {
+  const a = ACHIEVEMENTS.find(ac => ac.id === id);
+  if (!a) return;
+  const locked = !a.unlockedAt;
+  const html = `
+    <div class="modal-header">
+      <div style="width:70px;height:70px;border-radius:var(--radius-md);background:${a.rarityColor}22;display:flex;align-items:center;justify-content:center;font-size:2.5rem;flex-shrink:0">${a.icon}</div>
+      <div style="flex:1">
+        <h3>${a.title}</h3>
+        <div style="margin-top:6px;display:flex;gap:8px">
+          <span class="ach-rarity-badge" style="background:${a.rarityColor}22;border:1px solid ${a.rarityColor}44;color:${a.rarityColor}">${a.rarity}</span>
+          <span class="tag" style="background:rgba(245,158,11,0.1);border-color:rgba(245,158,11,0.2);color:var(--gold)">+${a.xp} XP</span>
+        </div>
+      </div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <p style="color:var(--text-secondary);margin-bottom:18px;line-height:1.6">${a.description}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.82rem;margin-bottom:16px">
+      <div><span class="text-muted">Jeu</span><br><span class="font-600">${a.game}</span></div>
+      <div><span class="text-muted">Statut</span><br><span class="font-600 ${locked?'text-muted':'text-green'}">${locked?'🔒 Verrouillé':'✅ Débloqué'}</span></div>
+      ${!locked ? `<div><span class="text-muted">Débloqué le</span><br><span class="font-600">${new Date(a.unlockedAt).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'})}</span></div>` : ''}
+      ${locked && a.progress ? `<div style="grid-column:1/-1"><span class="text-muted">Progression</span><div style="margin-top:6px;display:flex;align-items:center;gap:10px"><div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${Math.round((a.progress/a.total)*100)}%;background:${a.rarityColor}"></div></div><span class="font-600">${a.progress}/${a.total}</span></div></div>` : ''}
+    </div>
+    ${!locked ? `<button class="btn btn-primary btn-sm" onclick="showToast('Succès partagé sur votre profil !','success');closeModal()">↗ Partager ce succès</button>` : ''}`;
+  openModal(html);
+}
+
+// ── Leaderboard ──
+const leaders = [
+  { name: 'StarForge',    avatar: '#06b6d4', score: 8420, rank: 1 },
+  { name: 'PixelKnight',  avatar: '#10b981', score: 6350, rank: 2 },
+  { name: 'CyberWitch',   avatar: '#ef4444', score: 5100, rank: 3 },
+  { name: 'DarkMage_X',   avatar: '#f59e0b', score: 3800, rank: 4 },
+  { name: 'NexusPlayer',  avatar: '#6d28d9', score: 1550, rank: 5, isMe: true },
+];
+document.getElementById('leaderboard').innerHTML = leaders.map(l => `
+  <div class="leaderboard-item" style="${l.isMe?'background:rgba(109,40,217,0.08);border-radius:var(--radius-sm);padding:8px;margin:-2px -8px':''}">
+    <div class="leaderboard-rank rank-${l.rank<=3?l.rank:'other'}">${l.rank}</div>
+    <div class="avatar avatar-sm" style="background:${l.avatar}22;color:${l.avatar}">${l.name.slice(0,2).toUpperCase()}</div>
+    <div style="flex:1">
+      <div style="font-size:0.85rem;font-weight:600">${l.name}${l.isMe?' (vous)':''}</div>
+    </div>
+    <div style="font-family:'Rajdhani',sans-serif;font-size:0.95rem;font-weight:700;color:var(--gold)">${l.score.toLocaleString()}</div>
+  </div>`).join('');
+
+// ── Rarity Chart ──
+const rarities = [
+  { name: 'Commun',     count: 2, color: '#9ca3af', pct: 100 },
+  { name: 'Peu commun', count: 2, color: '#10b981', pct: 100 },
+  { name: 'Rare',       count: 1, color: '#3b82f6', pct: 50  },
+  { name: 'Épique',     count: 0, color: '#8b5cf6', pct: 0   },
+  { name: 'Légendaire', count: 1, color: '#f59e0b', pct: 100 },
+];
+document.getElementById('rarity-chart').innerHTML = rarities.map(r => `
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+    <span style="width:80px;font-size:0.75rem;color:${r.color};font-weight:600">${r.name}</span>
+    <div class="progress-bar" style="flex:1"><div class="progress-fill" style="width:${r.pct}%;background:${r.color}"></div></div>
+    <span style="font-size:0.75rem;color:var(--text-muted);width:16px;text-align:right">${r.count}</span>
+  </div>`).join('');
+
+// Init
+renderAchievements(ACHIEVEMENTS);
+</script>
+</body>
+</html>

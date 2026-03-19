@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusPlay — Store</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Store Banner ── */
+    .store-hero {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      height: 220px;
+      margin-bottom: 24px;
+      cursor: pointer;
+    }
+    .store-hero-bg { position: absolute; inset: 0; }
+    .store-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,0.8) 0%, transparent 70%);
+    }
+    .store-hero-content {
+      position: relative; z-index: 1; height: 100%;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 0 36px;
+    }
+    .store-hero-tag {
+      display: inline-block;
+      background: var(--green);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 4px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .store-hero h2 { font-size: 1.8rem; margin-bottom: 6px; }
+    .store-hero p { color: #94a3b8; font-size: 0.88rem; margin-bottom: 14px; }
+
+    /* ── Promo banner strip ── */
+    .promo-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .promo-card {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      height: 110px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      transition: transform 0.2s;
+    }
+    .promo-card:hover { transform: translateY(-3px); }
+    .promo-card-bg { position: absolute; inset: 0; }
+    .promo-card-overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(0,0,0,0.7), transparent); }
+    .promo-card-content {
+      position: relative; z-index: 1;
+      height: 100%;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 12px 16px;
+    }
+    .promo-title { font-family: 'Rajdhani', sans-serif; font-size: 1rem; font-weight: 700; }
+    .promo-sub   { font-size: 0.72rem; color: #94a3b8; }
+
+    /* ── Store Layout ── */
+    .store-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 20px;
+    }
+
+    /* ── Genre Nav ── */
+    .genre-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    /* ── Featured Games ── */
+    .featured-game {
+      display: flex;
+      gap: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      margin-bottom: 12px;
+    }
+    .featured-game:hover { border-color: var(--accent-light); }
+    .featured-thumb {
+      width: 120px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem;
+    }
+    .featured-info { flex: 1; padding: 16px 16px 16px 0; }
+    .featured-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+    .featured-genres { display: flex; gap: 6px; margin-bottom: 8px; }
+    .featured-desc { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 10px; }
+    .featured-footer { display: flex; align-items: center; gap: 12px; }
+    .featured-price { font-family: 'Rajdhani',sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--green); }
+    .featured-price .old { font-size: 0.9rem; text-decoration: line-through; color: var(--text-muted); margin-right: 6px; }
+
+    /* ── Cart Sidebar ── */
+    .cart-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      height: fit-content;
+      position: sticky;
+      top: 24px;
+    }
+    .cart-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cart-item:last-of-type { border-bottom: none; }
+    .cart-thumb {
+      width: 40px; height: 50px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .cart-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0 8px;
+      font-weight: 700;
+    }
+    .cart-total .total-price { font-family: 'Rajdhani',sans-serif; font-size: 1.4rem; color: var(--green); }
+
+    /* ── Review Card ── */
+    .review-card {
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .review-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .review-text   { font-size: 0.82rem; color: var(--text-secondary); line-height: 1.6; }
+
+    /* ── Wishlist btn ── */
+    .wishlist-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: var(--gold);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 100px;
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <nav class="sidebar" id="sidebar"></nav>
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title">Store</span>
+      <div class="topbar-search" style="margin-left:auto">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Rechercher un jeu..." id="store-search" oninput="searchStore()">
+      </div>
+      <div class="topbar-actions">
+        <button class="topbar-btn" data-tooltip="Wishlist" onclick="showToast('Votre wishlist : 2 jeux','default')">
+          ♡ <span style="font-size:0.7rem;color:var(--gold)">2</span>
+        </button>
+        <button class="topbar-btn" data-tooltip="Notifications" onclick="showToast('3 nouvelles notifications','default')">🔔<span class="notif-dot"></span></button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Hero Banner -->
+      <div class="store-hero" onclick="openGameDetail(7)">
+        <div class="store-hero-bg" style="background:linear-gradient(135deg,#3d0000,#870000,#d4a017)"></div>
+        <div class="store-hero-overlay"></div>
+        <div class="store-hero-content">
+          <span class="store-hero-tag">🔥 Nouveauté 2026</span>
+          <h2>Dragon's Oath</h2>
+          <p>200+ heures de contenu épique • Noté 4.9/5 par plus de 50 000 joueurs</p>
+          <div style="display:flex;gap:12px;align-items:center">
+            <button class="btn btn-primary" onclick="event.stopPropagation();purchaseGame(7)">🛒 €59.99 — Acheter</button>
+            <button class="btn btn-ghost" onclick="event.stopPropagation();showToast('Dragon\'s Oath ajouté à la wishlist ♥','success')">♡ Wishlist</button>
+            <span class="wishlist-count">♡ 12 418 en wishlist</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Promo Strip -->
+      <div class="promo-strip mb-24">
+        <div class="promo-card" onclick="filterByGenre('sale')">
+          <div class="promo-card-bg" style="background:linear-gradient(135deg,#064e3b,#065f46)"></div>
+          <div class="promo-card-overlay"></div>
+          <div class="promo-card-content">
+            <div class="promo-title">🏷️ Soldes en cours</div>
+            <div class="promo-sub">Jusqu'à -70% sur des centaines de jeux</div>
+          </div>
+        </div>
+        <div class="promo-card" onclick="filterByGenre('new')">
+          <div class="promo-card-bg" style="background:linear-gradient(135deg,#1e1b4b,#312e81)"></div>
+          <div class="promo-card-overlay"></div>
+          <div class="promo-card-content">
+            <div class="promo-title">🆕 Nouvelles sorties</div>
+            <div class="promo-sub">Les jeux les plus récents de 2026</div>
+          </div>
+        </div>
+        <div class="promo-card" onclick="filterByGenre('top')">
+          <div class="promo-card-bg" style="background:linear-gradient(135deg,#7c2d12,#9a3412)"></div>
+          <div class="promo-card-overlay"></div>
+          <div class="promo-card-content">
+            <div class="promo-title">⭐ Meilleures ventes</div>
+            <div class="promo-sub">Les jeux plébiscités par la communauté</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="store-layout">
+        <!-- Left: Games List -->
+        <div>
+          <!-- Genre Filter -->
+          <div class="genre-nav" id="genre-nav">
+            <span class="filter-chip active" onclick="filterByGenre('all',this)">Tous</span>
+            <span class="filter-chip" onclick="filterByGenre('Action',this)">⚔️ Action</span>
+            <span class="filter-chip" onclick="filterByGenre('RPG',this)">🧙 RPG</span>
+            <span class="filter-chip" onclick="filterByGenre('Strategy',this)">🏰 Stratégie</span>
+            <span class="filter-chip" onclick="filterByGenre('Racing',this)">🏎️ Course</span>
+            <span class="filter-chip" onclick="filterByGenre('Horror',this)">👻 Horreur</span>
+            <span class="filter-chip" onclick="filterByGenre('Shooter',this)">🔫 Shooter</span>
+          </div>
+
+          <!-- Section: All Games -->
+          <div class="section-header mb-16">
+            <h2 id="store-section-title">🛒 Tous les jeux</h2>
+            <span class="text-sm text-muted" id="store-count">8 jeux</span>
+          </div>
+          <div id="store-games-list"></div>
+
+          <!-- Reviews Section -->
+          <div class="card mt-20" style="margin-top:20px">
+            <div class="card-title">💬 Avis récents de la communauté</div>
+            <div class="review-card">
+              <div class="review-header">
+                <div class="avatar avatar-sm" style="background:#7c3aed22;color:#a78bfa">SF</div>
+                <div>
+                  <div class="font-600 text-sm">ShadowFox_99</div>
+                  <div class="stars">★★★★★</div>
+                </div>
+                <span class="text-xs text-muted" style="margin-left:auto">Dragon's Oath</span>
+              </div>
+              <p class="review-text">Absolument incroyable. Le système de progression est addictif et l'histoire m'a cloué à mon siège pendant 40 heures d'affilée. Un chef-d'œuvre.</p>
+            </div>
+            <div class="review-card">
+              <div class="review-header">
+                <div class="avatar avatar-sm" style="background:#10b98122;color:#10b981">PK</div>
+                <div>
+                  <div class="font-600 text-sm">PixelKnight</div>
+                  <div class="stars">★★★★☆</div>
+                </div>
+                <span class="text-xs text-muted" style="margin-left:auto">Cyber Hunters</span>
+              </div>
+              <p class="review-text">Super jeu en multi, surtout pendant les soldes. Quelques bugs mineurs mais rien qui gâche l'expérience. Je recommande fortement à tous les fans de FPS.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Cart -->
+        <div class="cart-panel">
+          <div class="card-title">🛒 Panier <span id="cart-badge" class="nav-badge">0</span></div>
+          <div id="cart-items">
+            <div class="empty-state" style="padding:20px 0">
+              <div class="empty-icon" style="font-size:2rem">🛒</div>
+              <p style="font-size:0.8rem">Votre panier est vide.<br>Ajoutez des jeux pour commencer.</p>
+            </div>
+          </div>
+          <div id="cart-total-section" class="hidden">
+            <div class="glow-line"></div>
+            <div class="cart-total">
+              <span class="text-secondary">Total</span>
+              <span class="total-price" id="cart-total">€0.00</span>
+            </div>
+            <button class="btn btn-primary btn-full btn-lg" onclick="checkoutCart()">✔ Passer à la caisse</button>
+            <button class="btn btn-ghost btn-full btn-sm" style="margin-top:8px" onclick="clearCart()">✕ Vider le panier</button>
+          </div>
+
+          <div class="glow-line"></div>
+          <div class="card-title" style="margin-bottom:12px">💡 Suggestions</div>
+          <div id="cart-suggestions"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+const cart = [];
+
+function addToCart(id) {
+  const game = GAMES.find(g => g.id === id);
+  if (!game) return;
+  if (cart.find(i => i.id === id)) {
+    showToast(`${game.title} est déjà dans votre panier`, 'warning');
+    return;
+  }
+  cart.push(game);
+  renderCart();
+  showToast(`${game.title} ajouté au panier 🛒`, 'success');
+}
+
+function removeFromCart(id) {
+  const idx = cart.findIndex(i => i.id === id);
+  if (idx !== -1) cart.splice(idx, 1);
+  renderCart();
+}
+
+function clearCart() {
+  cart.length = 0;
+  renderCart();
+  showToast('Panier vidé', 'default');
+}
+
+function renderCart() {
+  const icons = {'Action':'⚔️','RPG':'🧙','Racing':'🏎️','Strategy':'🏰','Survival':'🔦','Horror':'👻','Shooter':'🔫','Arcade':'🕹️'};
+  const badge = document.getElementById('cart-badge');
+  badge.textContent = cart.length;
+
+  if (!cart.length) {
+    document.getElementById('cart-items').innerHTML = `
+      <div class="empty-state" style="padding:20px 0">
+        <div class="empty-icon" style="font-size:2rem">🛒</div>
+        <p style="font-size:0.8rem">Votre panier est vide.</p>
+      </div>`;
+    document.getElementById('cart-total-section').classList.add('hidden');
+  } else {
+    document.getElementById('cart-items').innerHTML = cart.map(g => `
+      <div class="cart-item">
+        <div class="cart-thumb" style="background:${g.cover}">${icons[g.genre[0]]||'🎮'}</div>
+        <div style="flex:1;min-width:0">
+          <div class="font-600 text-sm">${g.title}</div>
+          <div class="text-green font-bold" style="font-family:'Rajdhani',sans-serif;font-size:1rem">${g.salePrice?`€${g.salePrice.toFixed(2)}`:`€${g.price.toFixed(2)}`}</div>
+        </div>
+        <button onclick="removeFromCart(${g.id})" style="color:var(--text-muted);font-size:1rem" title="Retirer">✕</button>
+      </div>`).join('');
+    const total = cart.reduce((s,g) => s + (g.salePrice || g.price), 0);
+    document.getElementById('cart-total').textContent = `€${total.toFixed(2)}`;
+    document.getElementById('cart-total-section').classList.remove('hidden');
+  }
+
+  // Suggestions: games not in cart
+  const sugg = GAMES.filter(g => !g.owned && !cart.find(c=>c.id===g.id)).slice(0,2);
+  document.getElementById('cart-suggestions').innerHTML = sugg.map(g => `
+    <div style="display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="width:36px;height:46px;border-radius:4px;background:${g.cover};display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0">${icons[g.genre[0]]||'🎮'}</div>
+      <div style="flex:1;min-width:0">
+        <div class="text-sm font-600">${g.title}</div>
+        <div class="text-xs text-green font-bold" style="font-family:'Rajdhani',sans-serif">${g.salePrice?`€${g.salePrice.toFixed(2)}`:`€${g.price.toFixed(2)}`}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="addToCart(${g.id})" style="font-size:0.7rem;padding:4px 8px">+</button>
+    </div>`).join('') || '<p class="text-xs text-muted">Aucune suggestion.</p>';
+}
+
+function checkoutCart() {
+  if (!cart.length) return;
+  const total = cart.reduce((s,g) => s + (g.salePrice || g.price), 0);
+  const html = `
+    <div class="modal-header">
+      <h3>💳 Passer à la caisse</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div style="margin-bottom:18px">
+      ${cart.map(g=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:0.85rem"><span>${g.title}</span><span class="text-green font-bold">€${(g.salePrice||g.price).toFixed(2)}</span></div>`).join('')}
+      <div style="display:flex;justify-content:space-between;padding:12px 0;font-family:'Rajdhani',sans-serif;font-size:1.2rem;font-weight:700"><span>TOTAL</span><span class="text-green">€${total.toFixed(2)}</span></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Numéro de carte</label>
+      <input class="form-input" placeholder="**** **** **** ****">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="form-group"><label class="form-label">Expiration</label><input class="form-input" placeholder="MM/AA"></div>
+      <div class="form-group"><label class="form-label">CVV</label><input class="form-input" placeholder="***" type="password"></div>
+    </div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="finishCheckout()">✔ Confirmer — €${total.toFixed(2)}</button>`;
+  openModal(html);
+}
+
+function finishCheckout() {
+  const count = cart.length;
+  cart.length = 0;
+  renderCart();
+  closeModal();
+  showToast(`✅ Achat confirmé ! ${count} jeu(x) ajouté(s) à votre bibliothèque.`, 'success', 4000);
+}
+
+// ── Render Store Games ──
+let currentGenre = 'all';
+
+function filterByGenre(genre, el) {
+  currentGenre = genre;
+  if (el) {
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  const gameIcons = {'Action':'⚔️','RPG':'🧙','Racing':'🏎️','Strategy':'🏰','Survival':'🔦','Horror':'👻','Shooter':'🔫','Arcade':'🕹️'};
+
+  let games = GAMES.filter(g => !g.owned);
+  if (genre === 'sale')  games = games.filter(g => g.salePrice);
+  else if (genre === 'new')  games = games.filter(g => g.badge === 'New' || g.releaseYear === 2026);
+  else if (genre === 'top')  games = games.filter(g => g.rating >= 4.5);
+  else if (genre !== 'all')  games = games.filter(g => g.genre.includes(genre));
+
+  const titles = { all:'🛒 Tous les jeux', sale:'🏷️ Soldes', new:'🆕 Nouveautés', top:'⭐ Meilleures ventes' };
+  document.getElementById('store-section-title').textContent = titles[genre] || `${genre}`;
+  document.getElementById('store-count').textContent = `${games.length} jeu${games.length > 1 ? 'x' : ''}`;
+
+  document.getElementById('store-games-list').innerHTML = games.map(g => {
+    const icon = gameIcons[g.genre[0]] || '🎮';
+    return `
+      <div class="featured-game" onclick="openGameDetail(${g.id})">
+        <div class="featured-thumb" style="background:${g.cover}">${icon}</div>
+        <div class="featured-info">
+          <div class="featured-title">${g.title}</div>
+          <div class="featured-genres">${g.genre.map(gn=>`<span class="tag tag-genre">${gn}</span>`).join('')}${g.badge?`<span class="tag" style="background:${g.badge.startsWith('Sale')?'rgba(16,185,129,0.15)':'rgba(109,40,217,0.15)'};border-color:${g.badge.startsWith('Sale')?'rgba(16,185,129,0.3)':'rgba(109,40,217,0.3)'};color:${g.badge.startsWith('Sale')?'var(--green)':'#a78bfa'}">${g.badge}</span>`:''}</div>
+          <div class="featured-desc">${g.description}</div>
+          <div class="featured-footer">
+            <span class="featured-price">${g.salePrice?`<span class="old">€${g.price.toFixed(2)}</span>€${g.salePrice.toFixed(2)}`:`€${g.price.toFixed(2)}`}</span>
+            <span class="stars">${renderStars(g.rating)}</span>
+            <span class="text-xs text-muted">${g.rating}/5</span>
+            <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();addToCart(${g.id})">🛒 Ajouter</button>
+            <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();showToast('Ajouté à la wishlist ♥','success')">♡</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('') || `<div class="empty-state"><div class="empty-icon">🔍</div><p>Aucun jeu trouvé.</p></div>`;
+}
+
+function searchStore() {
+  const q = document.getElementById('store-search').value.toLowerCase().trim();
+  if (!q) { filterByGenre(currentGenre); return; }
+  const games = GAMES.filter(g => !g.owned && g.title.toLowerCase().includes(q));
+  // Reuse filterByGenre logic inline
+  const gameIcons = {'Action':'⚔️','RPG':'🧙','Racing':'🏎️','Strategy':'🏰','Survival':'🔦','Horror':'👻','Shooter':'🔫','Arcade':'🕹️'};
+  document.getElementById('store-section-title').textContent = `🔍 Résultats pour "${q}"`;
+  document.getElementById('store-count').textContent = `${games.length} résultat(s)`;
+  document.getElementById('store-games-list').innerHTML = games.map(g => {
+    const icon = gameIcons[g.genre[0]] || '🎮';
+    return `<div class="featured-game" onclick="openGameDetail(${g.id})">
+      <div class="featured-thumb" style="background:${g.cover}">${icon}</div>
+      <div class="featured-info">
+        <div class="featured-title">${g.title}</div>
+        <div class="featured-genres">${g.genre.map(gn=>`<span class="tag tag-genre">${gn}</span>`).join('')}</div>
+        <div class="featured-desc">${g.description}</div>
+        <div class="featured-footer">
+          <span class="featured-price">${g.salePrice?`<span class="old">€${g.price.toFixed(2)}</span>€${g.salePrice.toFixed(2)}`:`€${g.price.toFixed(2)}`}</span>
+          <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();addToCart(${g.id})">🛒 Ajouter</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || `<div class="empty-state"><div class="empty-icon">🔍</div><p>Aucun jeu trouvé pour "${q}".</p></div>`;
+}
+
+// Init
+filterByGenre('all');
+renderCart();
+</script>
+</body>
+</html>

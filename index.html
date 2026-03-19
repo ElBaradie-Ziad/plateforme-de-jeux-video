@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusPlay — Connexion</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Auth Page Specific ── */
+    body { overflow: hidden; }
+
+    .auth-shell {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Left: Visual Panel */
+    .auth-visual {
+      flex: 1;
+      background: linear-gradient(145deg, #0d0620, #1a0545, #0a1628);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-visual-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(109,40,217,0.25) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(8,145,178,0.2)  0%, transparent 55%),
+        radial-gradient(ellipse at 60% 80%, rgba(236,72,153,0.15) 0%, transparent 50%);
+    }
+    .auth-visual-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(109,40,217,0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(109,40,217,0.08) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .auth-visual-content {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 40px;
+    }
+    .auth-visual-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+    .auth-visual-logo .big-icon {
+      width: 64px; height: 64px;
+      background: var(--accent);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 0 0 40px rgba(109,40,217,0.6);
+    }
+    .auth-visual-logo .big-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa, #f0abfc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .auth-visual h2 {
+      font-size: 1.8rem;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #f1f5f9, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .auth-visual p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      line-height: 1.7;
+      max-width: 380px;
+    }
+
+    /* Floating game cards */
+    .floating-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 110px);
+      gap: 12px;
+      margin-top: 40px;
+      justify-content: center;
+    }
+    .float-card {
+      height: 150px;
+      border-radius: 10px;
+      position: relative;
+      overflow: hidden;
+      animation: floatAnim 4s ease-in-out infinite;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .float-card:nth-child(2) { animation-delay: 0.8s; }
+    .float-card:nth-child(3) { animation-delay: 1.6s; }
+    .float-card:nth-child(4) { animation-delay: 2.0s; }
+    .float-card:nth-child(5) { animation-delay: 2.8s; }
+    .float-card:nth-child(6) { animation-delay: 3.4s; }
+    .float-card-inner {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 6px;
+    }
+    .float-card-icon { font-size: 1.8rem; }
+    .float-card-title { font-size: 0.68rem; font-weight: 600; text-align: center; padding: 0 4px; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+    @keyframes floatAnim {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-8px); }
+    }
+
+    /* Right: Form Panel */
+    .auth-form-panel {
+      width: 460px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 44px;
+      overflow-y: auto;
+    }
+
+    .auth-tab-switcher {
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      margin-bottom: 28px;
+    }
+    .auth-tab {
+      flex: 1;
+      padding: 9px;
+      text-align: center;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .auth-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+
+    .auth-form-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .auth-form-sub {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .input-icon {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .input-group .form-input {
+      padding-left: 38px;
+    }
+    .input-toggle {
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .input-toggle:hover { color: var(--text-primary); }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .remember-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .remember-label input[type="checkbox"] { accent-color: var(--accent); width: 14px; height: 14px; }
+    .forgot-link { font-size: 0.82rem; color: var(--accent-light); cursor: pointer; }
+    .forgot-link:hover { color: #a78bfa; }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+    .or-divider::before, .or-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .social-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 24px; }
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .social-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .terms-text {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+      margin-top: 16px;
+    }
+    .terms-text a { color: var(--accent-light); }
+
+    /* Strength bar */
+    .strength-bar {
+      height: 3px;
+      background: var(--bg-input);
+      border-radius: 2px;
+      margin-top: -10px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .strength-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.3s, background 0.3s;
+      width: 0%;
+      background: var(--red);
+    }
+  </style>
+</head>
+<body>
+<div class="auth-shell">
+  <!-- ── Left Visual Panel ── -->
+  <div class="auth-visual">
+    <div class="auth-visual-bg"></div>
+    <div class="auth-visual-grid"></div>
+    <div class="auth-visual-content">
+      <div class="auth-visual-logo">
+        <div class="big-icon">🎮</div>
+        <div class="big-name">NexusPlay</div>
+      </div>
+      <h2>Votre univers gaming,<br>en un seul endroit</h2>
+      <p>Bibliothèque de jeux, store, communauté, streaming et bien plus encore. Rejoignez des millions de joueurs.</p>
+      <div class="floating-cards">
+        <div class="float-card" style="background:linear-gradient(135deg,#1a1a4e,#4a0080,#c0392b)">
+          <div class="float-card-inner"><div class="float-card-icon">⚔️</div><div class="float-card-title">Stellar Abyss</div></div>
+        </div>
+        <div class="float-card" style="background:linear-gradient(135deg,#0d0d1a,#7b2ff7,#f857a6)">
+          <div class="float-card-inner"><div class="float-card-icon">🏎️</div><div class="float-card-title">Neon Rush</div></div>
+        </div>
+        <div class="float-card" style="background:linear-gradient(135deg,#0a0a0a,#2d1b69,#11998e)">
+          <div class="float-card-inner"><div class="float-card-icon">👻</div><div class="float-card-title">Phantom Realm</div></div>
+        </div>
+        <div class="float-card" style="background:linear-gradient(135deg,#1a3a2a,#2d6a4f,#d4a017)">
+          <div class="float-card-inner"><div class="float-card-icon">🏰</div><div class="float-card-title">Kingdoms Reborn</div></div>
+        </div>
+        <div class="float-card" style="background:linear-gradient(135deg,#3d0000,#870000,#d4a017)">
+          <div class="float-card-inner"><div class="float-card-icon">🐉</div><div class="float-card-title">Dragon's Oath</div></div>
+        </div>
+        <div class="float-card" style="background:linear-gradient(135deg,#0f2027,#203a43,#2c5364)">
+          <div class="float-card-inner"><div class="float-card-icon">🔫</div><div class="float-card-title">Cyber Hunters</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right Form Panel ── -->
+  <div class="auth-form-panel">
+    <!-- Tab switcher -->
+    <div class="auth-tab-switcher">
+      <div class="auth-tab active" id="tab-login"    onclick="switchTab('login')">Connexion</div>
+      <div class="auth-tab"        id="tab-register" onclick="switchTab('register')">Inscription</div>
+    </div>
+
+    <!-- Login Form -->
+    <div class="auth-form active" id="form-login">
+      <h2 class="auth-form-title">Content de vous revoir 👋</h2>
+      <p class="auth-form-sub">Connectez-vous à votre compte NexusPlay</p>
+
+      <div class="input-group">
+        <span class="input-icon">📧</span>
+        <input class="form-input" type="email" id="login-email" placeholder="Email ou nom d'utilisateur" autocomplete="email">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input class="form-input" type="password" id="login-pass" placeholder="Mot de passe" autocomplete="current-password">
+        <span class="input-toggle" onclick="togglePass('login-pass',this)">👁</span>
+      </div>
+
+      <div class="remember-row">
+        <label class="remember-label">
+          <input type="checkbox" checked> Se souvenir de moi
+        </label>
+        <span class="forgot-link" onclick="showToast('Un email de réinitialisation a été envoyé','success')">Mot de passe oublié ?</span>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" onclick="handleLogin()">Se connecter</button>
+
+      <div class="or-divider">ou continuer avec</div>
+      <div class="social-btns">
+        <div class="social-btn" onclick="handleSocialLogin('Google')">🌐 Google</div>
+        <div class="social-btn" onclick="handleSocialLogin('Discord')">💬 Discord</div>
+      </div>
+      <p class="terms-text">En vous connectant, vous acceptez nos <a href="#">Conditions d'utilisation</a> et notre <a href="#">Politique de confidentialité</a>.</p>
+    </div>
+
+    <!-- Register Form -->
+    <div class="auth-form" id="form-register">
+      <h2 class="auth-form-title">Créer un compte 🚀</h2>
+      <p class="auth-form-sub">Rejoignez la communauté NexusPlay gratuitement</p>
+
+      <div class="input-group">
+        <span class="input-icon">👤</span>
+        <input class="form-input" type="text" id="reg-username" placeholder="Nom d'utilisateur" oninput="checkUsername(this)">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">📧</span>
+        <input class="form-input" type="email" id="reg-email" placeholder="Adresse email">
+      </div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input class="form-input" type="password" id="reg-pass" placeholder="Mot de passe" oninput="updateStrength(this)" autocomplete="new-password">
+        <span class="input-toggle" onclick="togglePass('reg-pass',this)">👁</span>
+      </div>
+      <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+      <div class="input-group">
+        <span class="input-icon">🔒</span>
+        <input class="form-input" type="password" id="reg-pass2" placeholder="Confirmer le mot de passe" autocomplete="new-password">
+        <span class="input-toggle" onclick="togglePass('reg-pass2',this)">👁</span>
+      </div>
+
+      <div style="margin-bottom:18px">
+        <label class="remember-label">
+          <input type="checkbox" id="reg-terms"> J'accepte les <a href="#" style="color:var(--accent-light)">Conditions d'utilisation</a>
+        </label>
+      </div>
+
+      <button class="btn btn-primary btn-full btn-lg" onclick="handleRegister()">Créer mon compte</button>
+
+      <div class="or-divider">ou s'inscrire avec</div>
+      <div class="social-btns">
+        <div class="social-btn" onclick="handleSocialLogin('Google')">🌐 Google</div>
+        <div class="social-btn" onclick="handleSocialLogin('Discord')">💬 Discord</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  function switchTab(tab) {
+    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('form-' + tab).classList.add('active');
+  }
+
+  function togglePass(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+    else { input.type = 'password'; btn.textContent = '👁'; }
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass  = document.getElementById('login-pass').value;
+    if (!email || !pass) {
+      showToast('Veuillez remplir tous les champs', 'error');
+      return;
+    }
+    showToast('Connexion en cours...', 'default', 1000);
+    setTimeout(() => { window.location.href = 'home.html'; }, 900);
+  }
+
+  function handleRegister() {
+    const username = document.getElementById('reg-username').value.trim();
+    const email    = document.getElementById('reg-email').value.trim();
+    const pass     = document.getElementById('reg-pass').value;
+    const pass2    = document.getElementById('reg-pass2').value;
+    const terms    = document.getElementById('reg-terms').checked;
+
+    if (!username || !email || !pass || !pass2) {
+      showToast('Veuillez remplir tous les champs', 'error'); return;
+    }
+    if (pass !== pass2) {
+      showToast('Les mots de passe ne correspondent pas', 'error'); return;
+    }
+    if (!terms) {
+      showToast('Vous devez accepter les conditions', 'warning'); return;
+    }
+    showToast('Compte créé avec succès ! 🎉', 'success', 1500);
+    setTimeout(() => { window.location.href = 'home.html'; }, 1200);
+  }
+
+  function handleSocialLogin(provider) {
+    showToast(`Connexion avec ${provider}...`, 'default', 1000);
+    setTimeout(() => { window.location.href = 'home.html'; }, 900);
+  }
+
+  function checkUsername(input) {
+    // Simple availability mock
+    const taken = ['admin', 'nexusplay', 'player1'];
+    if (taken.includes(input.value.toLowerCase())) {
+      input.style.borderColor = 'var(--red)';
+    } else if (input.value.length >= 3) {
+      input.style.borderColor = 'var(--green)';
+    } else {
+      input.style.borderColor = '';
+    }
+  }
+
+  function updateStrength(input) {
+    const val = input.value;
+    let score = 0;
+    if (val.length >= 8)       score++;
+    if (/[A-Z]/.test(val))     score++;
+    if (/[0-9]/.test(val))     score++;
+    if (/[^a-zA-Z0-9]/.test(val)) score++;
+    const fill = document.getElementById('strength-fill');
+    const colors = ['var(--red)', 'var(--red)', 'var(--gold)', 'var(--green)', 'var(--green)'];
+    fill.style.width = (score * 25) + '%';
+    fill.style.background = colors[score];
+  }
+</script>
+</body>
+</html>

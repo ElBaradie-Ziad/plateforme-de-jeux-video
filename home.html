@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusPlay — Accueil</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Hero Banner ── */
+    .hero {
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      height: 300px;
+      margin-bottom: 28px;
+      cursor: pointer;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, #1a1a4e, #4a0080, #c0392b);
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,0.75) 0%, transparent 60%);
+    }
+    .hero-content {
+      position: relative; z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 30px 36px;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 2.2rem; margin-bottom: 8px; }
+    .hero p  { color: #c0c8d8; font-size: 0.92rem; max-width: 400px; margin-bottom: 18px; }
+    .hero-actions { display: flex; gap: 12px; }
+    .hero-dots {
+      position: absolute;
+      bottom: 18px; right: 24px;
+      display: flex; gap: 6px;
+    }
+    .hero-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.3);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .hero-dot.active { background: #fff; width: 22px; border-radius: 4px; }
+
+    /* ── Dashboard grid ── */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 20px;
+    }
+    .dashboard-left { min-width: 0; }
+    .dashboard-right { min-width: 0; }
+
+    /* ── Stats row ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    /* ── Recommendation tag strip ── */
+    .rec-strip {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .rec-chip {
+      padding: 5px 14px;
+      border-radius: 100px;
+      background: rgba(109,40,217,0.15);
+      border: 1px solid rgba(109,40,217,0.3);
+      color: #a78bfa;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .rec-chip:hover { background: rgba(109,40,217,0.3); }
+    .rec-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ── Activity Feed ── */
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+    .activity-text {
+      flex: 1;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+    .activity-time { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; }
+
+    /* ── Recently played ── */
+    .recent-game {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.2s;
+      border-radius: var(--radius-sm);
+    }
+    .recent-game:last-child { border-bottom: none; }
+    .recent-game:hover { background: var(--bg-hover); padding-left: 8px; }
+    .recent-thumb {
+      width: 50px; height: 60px;
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+
+    /* ── Upcoming events ── */
+    .event-item {
+      display: flex;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .event-item:last-child { border-bottom: none; }
+    .event-date {
+      width: 46px;
+      text-align: center;
+      background: rgba(109,40,217,0.15);
+      border: 1px solid rgba(109,40,217,0.2);
+      border-radius: var(--radius-sm);
+      padding: 6px 4px;
+      flex-shrink: 0;
+    }
+    .event-date .day { font-family: 'Rajdhani', sans-serif; font-size: 1.3rem; font-weight: 700; color: #a78bfa; line-height: 1; }
+    .event-date .month { font-size: 0.65rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 1px; }
+    .event-info { flex: 1; }
+    .event-title { font-size: 0.88rem; font-weight: 600; margin-bottom: 4px; }
+    .event-desc  { font-size: 0.75rem; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <!-- ── Main ── -->
+  <div class="main">
+    <header class="topbar">
+      <span class="topbar-title">Tableau de bord</span>
+      <div class="topbar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Rechercher des jeux, amis, contenu..." id="global-search">
+      </div>
+      <div class="topbar-actions">
+        <button class="topbar-btn" data-tooltip="Notifications" onclick="showToast('3 nouvelles notifications','default')">
+          🔔<span class="notif-dot"></span>
+        </button>
+        <button class="topbar-btn" data-tooltip="Messages" onclick="showToast('2 nouveaux messages','default')">💬</button>
+        <button class="topbar-btn" data-tooltip="Paramètres" onclick="window.location.href='index.html'">⚙️</button>
+      </div>
+    </header>
+
+    <div class="page-content">
+      <!-- Hero Banner -->
+      <div class="hero" onclick="openGameDetail(1)">
+        <div class="hero-bg"></div>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <span class="hero-badge">⭐ En vedette</span>
+          <h1>Stellar Abyss</h1>
+          <p>Un RPG spatial épique avec des visuels à couper le souffle. Plus de 150 heures de contenu vous attendent.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary btn-lg" onclick="event.stopPropagation();showToast('Lancement de Stellar Abyss...','default')">▶ Jouer</button>
+            <button class="btn btn-ghost btn-lg" onclick="event.stopPropagation();openGameDetail(1)">ℹ Plus d'infos</button>
+          </div>
+        </div>
+        <div class="hero-dots">
+          <div class="hero-dot active"></div>
+          <div class="hero-dot"></div>
+          <div class="hero-dot"></div>
+        </div>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row mb-24" id="stats-row"></div>
+
+      <!-- Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- Left Column -->
+        <div class="dashboard-left">
+          <!-- Recommendations -->
+          <div class="card mb-20">
+            <div class="card-title">
+              🎯 Recommandés pour vous
+              <span class="more-link" onclick="window.location.href='store.html'">Voir tout →</span>
+            </div>
+            <div class="rec-strip" id="rec-strip">
+              <span class="rec-chip active" onclick="filterRec(this,'all')">Tous</span>
+              <span class="rec-chip" onclick="filterRec(this,'Action')">Action</span>
+              <span class="rec-chip" onclick="filterRec(this,'RPG')">RPG</span>
+              <span class="rec-chip" onclick="filterRec(this,'Strategy')">Stratégie</span>
+              <span class="rec-chip" onclick="filterRec(this,'Racing')">Course</span>
+              <span class="rec-chip" onclick="filterRec(this,'Horror')">Horreur</span>
+            </div>
+            <div class="games-grid-4" id="recommendations-grid"></div>
+          </div>
+
+          <!-- Recently Played -->
+          <div class="card">
+            <div class="card-title">
+              🕹️ Récemment joué
+              <span class="more-link" onclick="window.location.href='library.html'">Ma bibliothèque →</span>
+            </div>
+            <div id="recently-played"></div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="dashboard-right">
+          <!-- User Level Card -->
+          <div class="card mb-16">
+            <div class="flex items-center gap-12 mb-16">
+              <div class="avatar avatar-md" id="home-avatar" style="background:var(--accent)">NP</div>
+              <div>
+                <div class="font-bold" id="home-username">NexusPlayer</div>
+                <div class="text-xs text-gold" id="home-rank">Silver III</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" style="margin-left:auto" onclick="showToast('Profil ouvert','default')">Profil</button>
+            </div>
+            <div class="flex" style="justify-content:space-between;margin-bottom:6px">
+              <span class="text-xs text-secondary">Niveau <span class="font-bold" id="home-level">24</span></span>
+              <span class="text-xs text-muted" id="home-xp-text">3 450 / 5 000 XP</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="home-xp-bar" style="background:linear-gradient(90deg,var(--accent),var(--accent2));width:69%"></div>
+            </div>
+          </div>
+
+          <!-- Activity Feed -->
+          <div class="card mb-16">
+            <div class="card-title">
+              📡 Activité des amis
+              <span class="more-link" onclick="window.location.href='social.html'">Voir →</span>
+            </div>
+            <div id="activity-feed"></div>
+          </div>
+
+          <!-- Upcoming Events -->
+          <div class="card">
+            <div class="card-title">📅 Événements à venir</div>
+            <div id="events-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/sidebar.js"></script>
+<script>
+// ── Render Stats ──
+const statsData = [
+  { icon: '🎮', label: 'Jeux possédés', value: USER.totalGames, color: '#7c3aed' },
+  { icon: '⏱️', label: 'Heures de jeu', value: USER.totalHours, color: '#0891b2' },
+  { icon: '🏅', label: 'Succès', value: USER.achievements, color: '#f59e0b' },
+  { icon: '👥', label: 'Amis en ligne', value: FRIENDS.filter(f=>f.status==='online').length, color: '#10b981' },
+];
+document.getElementById('stats-row').innerHTML = statsData.map(s => `
+  <div class="stat-box">
+    <div class="stat-icon" style="background:${s.color}22;color:${s.color}">${s.icon}</div>
+    <div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+  </div>`).join('');
+
+// ── Render Recommendations ──
+function renderRecs(filter) {
+  const games = filter === 'all'
+    ? GAMES.filter(g => !g.owned).slice(0, 4)
+    : GAMES.filter(g => !g.owned && g.genre.includes(filter)).slice(0, 4);
+  const grid = document.getElementById('recommendations-grid');
+  grid.innerHTML = games.length ? games.map(g => gameCardHTML(g, 'store')).join('') : '<p class="text-muted text-sm" style="grid-column:1/-1;text-align:center;padding:20px">Aucun jeu trouvé pour ce genre.</p>';
+}
+renderRecs('all');
+
+function filterRec(el, genre) {
+  document.querySelectorAll('.rec-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderRecs(genre);
+}
+
+// ── Recently Played ──
+const ownedGames = GAMES.filter(g => g.owned).sort((a,b) => new Date(b.lastPlayed) - new Date(a.lastPlayed));
+const icons = { 'Action':'⚔️','RPG':'🧙','Racing':'🏎️','Strategy':'🏰','Survival':'🔦','Horror':'👻','Shooter':'🔫','Arcade':'🕹️','Simulation':'⚙️' };
+document.getElementById('recently-played').innerHTML = ownedGames.map(g => `
+  <div class="recent-game" onclick="openGameDetail(${g.id})">
+    <div class="recent-thumb" style="background:${g.cover}">${icons[g.genre[0]] || '🎮'}</div>
+    <div style="flex:1;min-width:0">
+      <div class="font-600" style="font-size:0.88rem">${g.title}</div>
+      <div class="text-xs text-muted">${g.playtime}h joué • Dernier: ${new Date(g.lastPlayed).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'})}</div>
+      <div style="margin-top:6px"><div class="progress-bar" style="height:3px;width:120px"><div class="progress-fill" style="width:${Math.min(100,(g.playtime/200)*100)}%;background:var(--accent)"></div></div></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="event.stopPropagation();showToast('Lancement de ${g.title}...','default')">▶</button>
+  </div>`).join('');
+
+// ── Activity Feed ──
+document.getElementById('activity-feed').innerHTML = ACTIVITY_FEED.slice(0,4).map(a => `
+  <div class="activity-item">
+    <div class="activity-icon">${a.icon}</div>
+    <div class="activity-text">
+      <span class="font-600" style="color:#a78bfa">${a.user}</span> ${a.action} <span class="font-600">${a.detail}</span>
+    </div>
+    <span class="activity-time">${a.time}</span>
+  </div>`).join('');
+
+// ── Events ──
+const events = [
+  { day:'22',month:'MAR',title:'Tournoi Neon Rush',desc:'Gagnez des récompenses exclusives',color:'#ec4899' },
+  { day:'28',month:'MAR',title:'Sortie Kingdoms Reborn DLC',desc:'Nouveau contenu disponible',color:'#10b981' },
+  { day:'05',month:'AVR',title:'Soldes du Printemps',desc:'Jusqu\'à 80% de réduction',color:'#f59e0b' },
+];
+document.getElementById('events-list').innerHTML = events.map(e => `
+  <div class="event-item">
+    <div class="event-date" style="border-color:${e.color}33;background:${e.color}18">
+      <div class="day" style="color:${e.color}">${e.day}</div>
+      <div class="month">${e.month}</div>
+    </div>
+    <div class="event-info">
+      <div class="event-title">${e.title}</div>
+      <div class="event-desc">${e.desc}</div>
+    </div>
+  </div>`).join('');
+
+// ── Update user info ──
+document.getElementById('home-username').textContent = USER.username;
+document.getElementById('home-rank').textContent = USER.rank;
+document.getElementById('home-level').textContent = USER.level;
+document.getElementById('home-xp-text').textContent = `${USER.xp.toLocaleString()} / ${USER.xpNext.toLocaleString()} XP`;
+document.getElementById('home-xp-bar').style.width = `${(USER.xp/USER.xpNext)*100}%`;
+
+// ── Global search ──
+document.getElementById('global-search').addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  if (q.length < 2) return;
+  const match = GAMES.find(g => g.title.toLowerCase().includes(q));
+  if (match) showToast(`Trouvé : ${match.title}`, 'success');
+});
+</script>
+</body>
+</html>
